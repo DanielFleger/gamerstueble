@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gamerstüble-Treffen – SCG Anmeldeliste</title>
+<style>
+  :root {
+    --bg: #12141c;
+    --card: #1c1f2b;
+    --card2: #232738;
+    --border: #323850;
+    --text: #e8e6df;
+    --muted: #9aa0b5;
+    --gold: #d9a441;
+    --green: #4caf6e;
+    --red: #d05555;
+    --amber: #d9a441;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+    padding: 16px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 1.6rem;
+    color: var(--gold);
+    margin: 8px 0 2px;
+    letter-spacing: 0.5px;
+  }
+  h1 .swords { font-size: 1.3rem; }
+  .timestamps { color: var(--muted); font-size: 0.75rem; margin-bottom: 14px; }
+  h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 8px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .facts { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 0.92rem; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+  .todo { color: var(--amber); font-size: 0.85em; }
+
+  .statbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .stat {
+    flex: 1 1 140px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+  .stat .num { font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+  .stat .lbl { font-size: 0.75rem; color: var(--muted); }
+
+  .livebar { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; }
+  .dot.err { background: var(--red); animation: none; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .row {
+    display: grid;
+    grid-template-columns: 150px max-content max-content 1fr;
+    align-items: center;
+    gap: 8px 12px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .listhead {
+    display: grid;
+    grid-template-columns: 150px max-content max-content 1fr;
+    gap: 8px 12px;
+    padding: 0 12px 6px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .listhead .h-status { width: 232px; }
+  .listhead .h-akt { width: 66px; }
+  .row.me { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .row .name { font-weight: 600; }
+  .row .name .you { color: var(--gold); font-size: 0.75em; }
+  .row .name .pcflag { font-size: 0.75em; color: var(--muted); display: block; }
+  .row .comment { font-size: 0.8rem; color: var(--muted); font-style: italic; min-width: 0; }
+  .btns { display: flex; gap: 4px; }
+  .btns button {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .btns button:hover { border-color: var(--gold); }
+  .btns button.on-yes   { background: #1e3a29; color: #7fdc9e; border-color: var(--green); }
+  .btns button.on-maybe { background: #3a321e; color: #eec87f; border-color: var(--amber); }
+  .btns button.on-no    { background: #3a2020; color: #ee9a9a; border-color: var(--red); }
+  .miniactions { display: flex; gap: 4px; }
+  .miniactions button {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 6px; padding: 4px 7px; cursor: pointer; font-size: 0.75rem;
+  }
+  .miniactions button:hover { border-color: var(--gold); color: var(--text); }
+
+  .addbtn {
+    width: 100%; padding: 10px; background: none; border: 1px dashed var(--border);
+    color: var(--muted); border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+  }
+  .addbtn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--card); border: 1px solid var(--gold); color: var(--text);
+    padding: 10px 18px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 10;
+  }
+  @media (max-width: 640px) {
+    .facts { grid-template-columns: 1fr; }
+    .facts dt { margin-top: 6px; }
+    .listhead { display: none; }
+    .row { grid-template-columns: 1fr max-content; }
+    .row .name { grid-column: 1 / -1; }
+    .row .comment { grid-column: 1 / -1; }
+    .row .comment:empty { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1><span class="swords">⚔️</span> Gamerstüble-Treffen – SCG</h1>
+<div class="timestamps">Erstellt: 16.07.2026</div>
+
+<div class="card">
+  <h2>📋 Event-Infos</h2>
+  <dl class="facts">
+    <dt>Was</dt><dd>SCG-Community-Treffen im Gamerstüble (LAN + gemeinsames Wochenende)</dd>
+    <dt>Wo</dt><dd>Gamerstüble · Bahnhofstraße 22, 78120 Furtwangen im Schwarzwald<br>
+      <a href="https://www.gamer-stueble.de/" target="_blank" style="color:var(--gold)">🌐 gamer-stueble.de</a> ·
+      Parkplätze direkt am Haus · Supermärkte (Aldi/Lidl/Rewe/Edeka) zu Fuß erreichbar</dd>
+    <dt>Wann</dt><dd>19.–21. (2 Übernachtungen) · Anreise ab 14 Uhr, Abreise bis 12 Uhr <span class="todo">⚠️ Monat noch von Senkü bestätigen lassen</span></dd>
+    <dt>Kosten</dt><dd>1.250&nbsp;€ gesamt · bei 10 Personen 125&nbsp;€ pro Kopf (Rabatt schon drin) · je weniger Leute, desto teurer pro Kopf</dd>
+    <dt>Bezahlung</dt><dd>Gesamtbetrag bis spätestens <b>4 Tage vor Anreise</b> · keine Anzahlung nötig · Reservierung &amp; Vertrag laufen über <b>Senkü</b></dd>
+    <dt>Leih-PC</dt><dd>30&nbsp;€ einmalig pro PC für den ganzen Aufenthalt, vor Ort zu zahlen · nur <b>4 Stück</b> verfügbar (i7-14700KF / Ryzen) – unten bei deinem Namen ankreuzen!</dd>
+    <dt>Kaution</dt><dd>200&nbsp;€ bar vor Ort (gibt's zurück) · Bettlaken + Handtücher werden gestellt</dd>
+    <dt>Verpflegung</dt><dd>~50&nbsp;€ pro Person bar mitbringen · gemeinsam kochen (eigene Küche im Haus) · Einkauf wird vor Ort abgerechnet</dd>
+    <dt>Ziel</dt><dd>10 Teilnehmer</dd>
+  </dl>
+</div>
+
+<div class="statbar">
+  <div class="stat"><div class="num" id="stat-yes">–</div><div class="lbl">Zusagen</div></div>
+  <div class="stat"><div class="num" id="stat-maybe">–</div><div class="lbl">Unsicher</div></div>
+  <div class="stat"><div class="num" id="stat-missing">–</div><div class="lbl">fehlen bis 10</div></div>
+  <div class="stat"><div class="num" id="stat-price">–</div><div class="lbl">€ pro Kopf (aktuell)</div></div>
+</div>
+
+<div class="card">
+  <h2>🖊️ Wer ist dabei?</h2>
+  <div class="livebar"><span class="dot" id="livedot"></span> <span id="livetext">verbinde…</span></div>
+  <div class="listhead"><div>Name</div><div class="h-status">Status</div><div class="h-akt">Aktionen</div><div>Kommentar</div></div>
+  <div id="list"></div>
+  <button class="addbtn" id="addperson">+ Ich stehe nicht auf der Liste – Namen hinzufügen</button>
+  <div class="hint">
+    🔒 Beim ersten Klick auf deinen Namen legst du eine eigene PIN fest – danach kann nur noch
+    <b>du</b> deinen Status ändern (auf jedem Gerät mit deiner PIN). PIN vergessen? → Daniel Bescheid geben.<br>
+    Die Liste aktualisiert sich automatisch alle paar Sekunden – wie beim Kicker-Tool einfach offen lassen.
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "https://api.npoint.io/e4aefb9fa79eaac8a785";
+const POLL_MS = 5000;
+let state = null;
+let dirty = false;
+
+const $ = id => document.getElementById(id);
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = "none", 3500);
+}
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("scg-gamerstueble:" + str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function myPins() {
+  try { return JSON.parse(localStorage.getItem("scg_pins") || "{}"); } catch { return {}; }
+}
+function savePin(id, pin) {
+  const p = myPins(); p[id] = pin;
+  localStorage.setItem("scg_pins", JSON.stringify(p));
+}
+
+async function authFor(person) {
+  const pins = myPins();
+  if (person.pinHash === null || person.pinHash === undefined) {
+    const pin = prompt('Du beanspruchst "' + person.name + '" für dich.\nLege eine PIN fest (min. 4 Zeichen) – merken oder aufschreiben!');
+    if (!pin || pin.length < 4) { if (pin !== null) toast("PIN zu kurz (min. 4 Zeichen)."); return null; }
+    savePin(person.id, pin);
+    return { newHash: await sha256(pin) };
+  }
+  if (pins[person.id] && await sha256(pins[person.id]) === person.pinHash) return {};
+  const pin = prompt('PIN für "' + person.name + '" eingeben:');
+  if (pin === null) return null;
+  if (await sha256(pin) === person.pinHash) { savePin(person.id, pin); return {}; }
+  toast("Falsche PIN – nur " + person.name + " selbst kann diesen Eintrag ändern.");
+  return null;
+}
+
+async function load() {
+  const r = await fetch(API + "?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function save(mutator) {
+  // Frischen Stand holen, nur die eigene Änderung einbauen, zurückschreiben
+  let fresh;
+  try { fresh = await load(); } catch { toast("Keine Verbindung – Änderung nicht gespeichert."); return; }
+  const ok = await mutator(fresh);
+  if (!ok) return;
+  fresh.meta = fresh.meta || {};
+  fresh.meta.updatedAt = new Date().toISOString();
+  const r = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(fresh)
+  });
+  if (!r.ok) { toast("Speichern fehlgeschlagen (HTTP " + r.status + ") – bitte nochmal."); return; }
+  state = fresh;
+  render();
+  toast("Gespeichert ✔");
+}
+
+async function changeStatus(id, status) {
+  await save(async data => {
+    const p = data.people.find(x => x.id === id);
+    if (!p) return false;
+    const auth = await authFor(p);
+    if (!auth) return false;
+    if (auth.newHash) p.pinHash = auth.newHash;
+    p.status = status;
+    p.updatedAt = new Date().toISOString().slice(0, 10);
+    return true;
+  });
+}
+
+async function togglePc(id) {
+  await save(async data => {
+    const p = data.people.find(x => x.id === id);
+    if (!p) return false;
+    const auth = await authFor(p);
+    if (!auth) return false;
+    if (auth.newHash) p.pinHash = auth.newHash;
+    p.pc = !p.pc;
+    return true;
+  });
+}
+
+async function editComment(id) {
+  const cur = (state.people.find(x => x.id === id) || {}).comment || "";
+  const txt = prompt("Kommentar (Anreise, Mitfahrgelegenheit, …):", cur);
+  if (txt === null) return;
+  await save(async data => {
+    const p = data.people.find(x => x.id === id);
+    if (!p) return false;
+    const auth = await authFor(p);
+    if (!auth) return false;
+    if (auth.newHash) p.pinHash = auth.newHash;
+    p.comment = txt.slice(0, 200);
+    return true;
+  });
+}
+
+$("addperson").onclick = async () => {
+  const name = prompt("Dein Name (wie im Discord):");
+  if (!name || !name.trim()) return;
+  const pin = prompt("Lege deine PIN fest (min. 4 Zeichen):");
+  if (!pin || pin.length < 4) { toast("PIN zu kurz."); return; }
+  const id = "u" + Math.random().toString(36).slice(2, 8);
+  const hash = await sha256(pin);
+  savePin(id, pin);
+  await save(async data => {
+    if (data.people.some(p => p.name.toLowerCase() === name.trim().toLowerCase())) {
+      toast("Name steht schon auf der Liste."); return false;
+    }
+    data.people.push({ id, name: name.trim().slice(0, 40), status: "yes", pc: false,
+      comment: "", pinHash: hash, updatedAt: new Date().toISOString().slice(0, 10) });
+    return true;
+  });
+};
+
+const ORDER = { yes: 0, maybe: 1, no: 2 };
+const LABEL = { yes: "✅ Dabei", maybe: "❓ Unsicher", no: "❌ Raus" };
+
+function render() {
+  if (!state || !state.people) return;
+  const pins = myPins();
+  const list = $("list");
+  const people = [...state.people].sort((a, b) =>
+    (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || a.name.localeCompare(b.name, "de"));
+  list.innerHTML = "";
+  for (const p of people) {
+    const mine = pins[p.id] !== undefined;
+    const row = document.createElement("div");
+    row.className = "row" + (mine ? " me" : "");
+    const pcTxt = p.pc ? '<span class="pcflag">🖥️ braucht Leih-PC</span>' : "";
+    row.innerHTML =
+      '<div class="name">' + esc(p.name) + (mine ? ' <span class="you">← du</span>' : "") + pcTxt + '</div>' +
+      '<div class="btns">' +
+        ['yes','maybe','no'].map(s =>
+          '<button data-s="' + s + '" class="' + (p.status === s ? "on-" + s : "") + '">' + LABEL[s] + '</button>'
+        ).join("") +
+      '</div>' +
+      '<div class="miniactions">' +
+        '<button data-a="pc" title="Leih-PC an/aus">🖥️</button>' +
+        '<button data-a="c" title="Kommentar">💬</button>' +
+      '</div>' +
+      '<div class="comment">' + esc(p.comment || "") + '</div>';
+    row.querySelectorAll(".btns button").forEach(b => b.onclick = () => changeStatus(p.id, b.dataset.s));
+    row.querySelector('[data-a="pc"]').onclick = () => togglePc(p.id);
+    row.querySelector('[data-a="c"]').onclick = () => editComment(p.id);
+    list.appendChild(row);
+  }
+  const yes = state.people.filter(p => p.status === "yes").length;
+  const maybe = state.people.filter(p => p.status === "maybe").length;
+  $("stat-yes").textContent = yes;
+  $("stat-maybe").textContent = maybe;
+  $("stat-missing").textContent = Math.max(0, 10 - yes);
+  $("stat-price").textContent = yes > 0 ? (1250 / yes).toFixed(2).replace(".", ",") : "–";
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+async function poll() {
+  try {
+    const data = await load();
+    state = data;
+    render();
+    $("livedot").className = "dot";
+    $("livetext").textContent = "live · Stand " + new Date().toLocaleTimeString("de-DE") +
+      (state.meta && state.meta.updatedAt ? " · letzte Änderung " + new Date(state.meta.updatedAt).toLocaleString("de-DE") : "");
+  } catch (e) {
+    $("livedot").className = "dot err";
+    $("livetext").textContent = "keine Verbindung – versuche es weiter…";
+  }
+}
+
+poll();
+setInterval(() => { if (!document.hidden) poll(); }, POLL_MS);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+</script>
+</body>
+</html>
