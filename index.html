@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gamerstüble-Treffen – SCG Anmeldeliste</title>
 <style>
@@ -68,7 +69,7 @@
 
   .row {
     display: grid;
-    grid-template-columns: 150px max-content max-content 1fr;
+    grid-template-columns: 150px max-content max-content 86px 1fr;
     align-items: center;
     gap: 8px 12px;
     background: var(--card2);
@@ -79,7 +80,7 @@
   }
   .listhead {
     display: grid;
-    grid-template-columns: 150px max-content max-content 1fr;
+    grid-template-columns: 150px max-content max-content 86px 1fr;
     gap: 8px 12px;
     padding: 0 12px 6px;
     font-size: 0.72rem;
@@ -94,6 +95,31 @@
   .row .name .you { color: var(--gold); font-size: 0.75em; }
   .row .name .pcflag { font-size: 0.75em; color: var(--muted); display: block; }
   .row .comment { font-size: 0.8rem; color: var(--muted); font-style: italic; min-width: 0; }
+  .paidcell {
+    font-size: 0.82rem; text-align: right; cursor: pointer;
+    border: 1px solid transparent; border-radius: 6px; padding: 3px 6px;
+  }
+  .paidcell:hover { border-color: var(--border); }
+  .paidcell.ok { color: #7fdc9e; font-weight: 600; }
+  .paidcell.open { color: var(--muted); }
+
+  .kasse {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 16px;
+  }
+  .kasse h3 { font-size: 0.95rem; color: var(--gold); margin-bottom: 8px; }
+  .kasse .zahlen { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.88rem; margin-bottom: 10px; }
+  .kasse .zahlen b { color: var(--text); }
+  .balken { height: 12px; background: var(--card2); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .balken > div { height: 100%; background: linear-gradient(90deg, #4caf6e, #7fdc9e); width: 0; transition: width .4s; }
+  .kasse .konto {
+    margin-top: 10px; font-size: 0.82rem; color: var(--muted);
+    border-top: 1px solid var(--border); padding-top: 8px; line-height: 1.7;
+  }
+  .kasse .konto code {
+    background: var(--card2); padding: 2px 6px; border-radius: 4px;
+    color: var(--text); font-size: 0.95em; user-select: all;
+  }
   .btns { display: flex; gap: 4px; }
   .btns button {
     background: var(--card);
@@ -133,6 +159,7 @@
     .listhead { display: none; }
     .row { grid-template-columns: 1fr max-content; }
     .row .name { grid-column: 1 / -1; }
+    .row .paidcell { grid-column: 1 / -1; text-align: left; padding-left: 0; }
     .row .comment { grid-column: 1 / -1; }
     .row .comment:empty { display: none; }
   }
@@ -152,7 +179,7 @@
       Parkplätze direkt am Haus · Supermärkte (Aldi/Lidl/Rewe/Edeka) zu Fuß erreichbar</dd>
     <dt>Wann</dt><dd><b>Sa. 19. – Mo. 21. September 2026</b> (2 Übernachtungen) · Anreise ab 14 Uhr, Abreise bis 12 Uhr</dd>
     <dt>Kosten</dt><dd>1.250&nbsp;€ gesamt · bei 10 Personen 125&nbsp;€ pro Kopf (Rabatt schon drin) · je weniger Leute, desto teurer pro Kopf</dd>
-    <dt>Bezahlung</dt><dd>Gesamtbetrag bis spätestens <b>4 Tage vor Anreise</b> · keine Anzahlung nötig · Reservierung &amp; Vertrag laufen über <b>Senkü</b></dd>
+    <dt>Bezahlung</dt><dd>Bitte bis <b>Sonntag, 06.09.</b> an Senkü überweisen (Konto siehe Kassenstand unten) · Senkü zahlt dann bis <b>Fr. 11.09.</b> ans Gamerstüble · keine Anzahlung nötig, Vertrag läuft über Senkü</dd>
     <dt>Leih-PC</dt><dd>30&nbsp;€ einmalig pro PC für den ganzen Aufenthalt, vor Ort zu zahlen · nur <b>4 Stück</b> verfügbar (i7-14700KF / Ryzen) – unten bei deinem Namen ankreuzen!</dd>
     <dt>Kaution</dt><dd>200&nbsp;€ bar vor Ort (gibt's zurück) · Bettlaken + Handtücher werden gestellt</dd>
     <dt>Verpflegung</dt><dd>~50&nbsp;€ pro Person bar mitbringen · gemeinsam kochen (eigene Küche im Haus) · Einkauf wird vor Ort abgerechnet</dd>
@@ -167,10 +194,27 @@
   <div class="stat"><div class="num" id="stat-price">–</div><div class="lbl">€ pro Kopf (aktuell)</div></div>
 </div>
 
+<div class="kasse">
+  <h3>💰 Kassenstand</h3>
+  <div class="zahlen">
+    <span>Eingegangen: <b id="k-ist">–</b></span>
+    <span>Ziel: <b>1.250,00 €</b></span>
+    <span>Es fehlen noch: <b id="k-rest">–</b></span>
+    <span><b id="k-anzahl">–</b> haben gezahlt</span>
+  </div>
+  <div class="balken"><div id="k-balken"></div></div>
+  <div class="konto">
+    <b>Überweisen an Senkü (Mathias):</b><br>
+    IBAN <code>AT60 2070 2000 0155 6471</code> · Mathias Franz Weber<br>
+    Verwendungszweck: <code>Gamerstüble + dein Name</code> · BIC gibt Senkü auf Nachfrage<br>
+    Danach Senkü kurz per PM Bescheid geben — er hakt es hier und in seiner Tabelle ab.
+  </div>
+</div>
+
 <div class="card">
   <h2>🖊️ Wer ist dabei?</h2>
   <div class="livebar"><span class="dot" id="livedot"></span> <span id="livetext">verbinde…</span></div>
-  <div class="listhead"><div>Name</div><div class="h-status">Status</div><div class="h-akt">Aktionen</div><div>Kommentar</div></div>
+  <div class="listhead"><div>Name</div><div class="h-status">Status</div><div class="h-akt">Aktionen</div><div style="text-align:right">Bezahlt</div><div>Kommentar</div></div>
   <div id="list"></div>
   <button class="addbtn" id="addperson">+ Ich stehe nicht auf der Liste – Namen hinzufügen</button>
   <div class="hint">
@@ -225,6 +269,42 @@ async function authFor(person) {
   if (await sha256(pin) === person.pinHash) { savePin(person.id, pin); return {}; }
   toast("Falsche PIN – nur " + person.name + " selbst kann diesen Eintrag ändern.");
   return null;
+}
+
+// Nur die Kasse (Senkü) darf Zahlungen eintragen — Code steckt als Hash im Code,
+// im Klartext kennt ihn nur, wer ihn von Daniel bekommen hat.
+const KASSE_HASH = "c26e6668054300fe9daa9cb090bf99da96786e727a11025259cbb9a3a9dc6764";
+
+async function kasseAuth() {
+  const merk = localStorage.getItem("scg_kasse");
+  if (merk && await sha256(merk) === KASSE_HASH) return true;
+  const code = prompt("Zahlungen darf nur die Kasse eintragen.\nKassen-Code eingeben:");
+  if (code === null) return false;
+  if (await sha256(code) === KASSE_HASH) {
+    localStorage.setItem("scg_kasse", code);
+    toast("Kassen-Code gemerkt — ab jetzt ohne Nachfrage.");
+    return true;
+  }
+  toast("Falscher Code. Den Kassen-Code hat Senkü von Daniel bekommen.");
+  return false;
+}
+
+async function setPaid(id) {
+  if (!await kasseAuth()) return;
+  const p = state.people.find(x => x.id === id) || {};
+  const eingabe = prompt(
+    'Wie viel ist von "' + p.name + '" eingegangen?\n' +
+    "Betrag in Euro, 0 = doch nicht bezahlt:", String(p.paid || ""));
+  if (eingabe === null) return;
+  const betrag = Math.max(0, Math.round(parseFloat(String(eingabe).replace(",", ".")) * 100) / 100);
+  if (isNaN(betrag)) { toast("Das war keine Zahl."); return; }
+  await save(async data => {
+    const q = data.people.find(x => x.id === id);
+    if (!q) return false;
+    q.paid = betrag;
+    q.paidAt = betrag > 0 ? new Date().toISOString().slice(0, 10) : null;
+    return true;
+  });
 }
 
 async function load() {
@@ -336,10 +416,15 @@ function render() {
         '<button data-a="pc" title="Leih-PC an/aus">🖥️</button>' +
         '<button data-a="c" title="Kommentar">💬</button>' +
       '</div>' +
+      '<div class="paidcell ' + (p.paid > 0 ? "ok" : "open") + '" title="' +
+        (p.paid > 0 ? "Eingegangen am " + (p.paidAt || "?") : "Noch offen") +
+        ' — eintragen darf nur die Kasse">' +
+        (p.paid > 0 ? eur(p.paid) : "–") + '</div>' +
       '<div class="comment">' + esc(p.comment || "") + '</div>';
     row.querySelectorAll(".btns button").forEach(b => b.onclick = () => changeStatus(p.id, b.dataset.s));
     row.querySelector('[data-a="pc"]').onclick = () => togglePc(p.id);
     row.querySelector('[data-a="c"]').onclick = () => editComment(p.id);
+    row.querySelector(".paidcell").onclick = () => setPaid(p.id);
     list.appendChild(row);
   }
   const yes = state.people.filter(p => p.status === "yes").length;
@@ -348,6 +433,19 @@ function render() {
   $("stat-maybe").textContent = maybe;
   $("stat-missing").textContent = Math.max(0, 10 - yes);
   $("stat-price").textContent = yes > 0 ? (1250 / yes).toFixed(2).replace(".", ",") : "–";
+
+  // Kassenstand: gezählt wird, was tatsächlich eingegangen ist
+  const ZIEL = 1250;
+  const ist = state.people.reduce((s, p) => s + (Number(p.paid) || 0), 0);
+  const zahler = state.people.filter(p => (Number(p.paid) || 0) > 0).length;
+  $("k-ist").textContent = eur(ist);
+  $("k-rest").textContent = eur(Math.max(0, ZIEL - ist));
+  $("k-anzahl").textContent = zahler + " von " + yes;
+  $("k-balken").style.width = Math.min(100, ist / ZIEL * 100) + "%";
+}
+
+function eur(n) {
+  return Number(n).toFixed(2).replace(".", ",") + " €";
 }
 
 function esc(s) {
