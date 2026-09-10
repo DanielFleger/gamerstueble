@@ -360,14 +360,12 @@ async function togglePc(id) {
 
 async function editRealName(id) {
   const cur = (state.people.find(x => x.id === id) || {}).realName || "";
-  const txt = prompt("Dein echter Vorname (freiwillig) — damit sich alle vor Ort einordnen können:", cur);
+  const txt = prompt("Echter Vorname (freiwillig, keine PIN nötig) — damit sich alle vor Ort einordnen können:", cur);
   if (txt === null) return;
   await save(async data => {
     const p = data.people.find(x => x.id === id);
     if (!p) return false;
-    const auth = await authFor(p);
-    if (!auth) return false;
-    if (auth.newHash) p.pinHash = auth.newHash;
+    // Bewusst ohne PIN: den Klarnamen darf jeder eintragen, auch fuereinander
     p.realName = txt.trim().slice(0, 40);
     return true;
   });
@@ -432,7 +430,7 @@ function render() {
       '<div class="miniactions">' +
         '<button data-a="pc" title="Leih-PC an/aus">🖥️</button>' +
         '<button data-a="c" title="Kommentar">💬</button>' +
-        '<button data-a="rn" title="Echter Name">👤</button>' +
+        '<button data-a="rn" title="Echter Name (ohne PIN)">👤</button>' +
       '</div>' +
       '<div class="paidcell ' + (p.paid > 0 ? "ok" : "open") + '" title="' +
         (p.paid > 0 ? "Eingegangen am " + (p.paidAt || "?") : "Noch offen") +
