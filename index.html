@@ -89,10 +89,11 @@
     letter-spacing: 0.5px;
   }
   .listhead .h-status { width: 232px; }
-  .listhead .h-akt { width: 66px; }
+  .listhead .h-akt { width: 100px; }
   .row.me { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
   .row .name { font-weight: 600; }
   .row .name .you { color: var(--gold); font-size: 0.75em; }
+  .row .name .realname { font-size: 0.78em; color: var(--gold); display: block; font-weight: 400; }
   .row .name .pcflag { font-size: 0.75em; color: var(--muted); display: block; }
   .row .comment { font-size: 0.8rem; color: var(--muted); font-style: italic; min-width: 0; }
   .paidcell {
@@ -357,6 +358,21 @@ async function togglePc(id) {
   });
 }
 
+async function editRealName(id) {
+  const cur = (state.people.find(x => x.id === id) || {}).realName || "";
+  const txt = prompt("Dein echter Vorname (freiwillig) — damit sich alle vor Ort einordnen können:", cur);
+  if (txt === null) return;
+  await save(async data => {
+    const p = data.people.find(x => x.id === id);
+    if (!p) return false;
+    const auth = await authFor(p);
+    if (!auth) return false;
+    if (auth.newHash) p.pinHash = auth.newHash;
+    p.realName = txt.trim().slice(0, 40);
+    return true;
+  });
+}
+
 async function editComment(id) {
   const cur = (state.people.find(x => x.id === id) || {}).comment || "";
   const txt = prompt("Kommentar (Anreise, Mitfahrgelegenheit, …):", cur);
@@ -406,7 +422,8 @@ function render() {
     row.className = "row" + (mine ? " me" : "");
     const pcTxt = p.pc ? '<span class="pcflag">🖥️ braucht Leih-PC</span>' : "";
     row.innerHTML =
-      '<div class="name">' + esc(p.name) + (mine ? ' <span class="you">← du</span>' : "") + pcTxt + '</div>' +
+      '<div class="name">' + esc(p.name) + (mine ? ' <span class="you">← du</span>' : "") +
+        (p.realName ? '<span class="realname">' + esc(p.realName) + '</span>' : "") + pcTxt + '</div>' +
       '<div class="btns">' +
         ['yes','maybe','no'].map(s =>
           '<button data-s="' + s + '" class="' + (p.status === s ? "on-" + s : "") + '">' + LABEL[s] + '</button>'
@@ -415,6 +432,7 @@ function render() {
       '<div class="miniactions">' +
         '<button data-a="pc" title="Leih-PC an/aus">🖥️</button>' +
         '<button data-a="c" title="Kommentar">💬</button>' +
+        '<button data-a="rn" title="Echter Name">👤</button>' +
       '</div>' +
       '<div class="paidcell ' + (p.paid > 0 ? "ok" : "open") + '" title="' +
         (p.paid > 0 ? "Eingegangen am " + (p.paidAt || "?") : "Noch offen") +
@@ -424,6 +442,7 @@ function render() {
     row.querySelectorAll(".btns button").forEach(b => b.onclick = () => changeStatus(p.id, b.dataset.s));
     row.querySelector('[data-a="pc"]').onclick = () => togglePc(p.id);
     row.querySelector('[data-a="c"]').onclick = () => editComment(p.id);
+    row.querySelector('[data-a="rn"]').onclick = () => editRealName(p.id);
     row.querySelector(".paidcell").onclick = () => setPaid(p.id);
     list.appendChild(row);
   }
